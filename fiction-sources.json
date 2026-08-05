@@ -5,6 +5,76 @@
     {
       "schema": 3,
       "id": "ao3",
+      "searchFilters": {
+        "search_path": "/works/search",
+        "fixed_params": {},
+        "query_param": "work_search[query]",
+        "sort_param": "work_search[sort_column]",
+        "fandom_param": "work_search[fandom_names]",
+        "character_param": "work_search[character_names]",
+        "complete_param": "work_search[complete]",
+        "complete_true_value": "T",
+        "complete_false_value": "F",
+        "word_min_param": "work_search[words_from]",
+        "word_max_param": "work_search[words_to]",
+        "rating_param": "work_search[rating_ids]",
+        "rating_ids": {
+          "Gen": "10",
+          "Teen": "11",
+          "Mature": "12",
+          "Explicit": "13"
+        },
+        "warning_param": "work_search[archive_warning_ids][]",
+        "warning_ids": {
+          "Creator Chose Not To Use Archive Warnings": "14",
+          "No Archive Warnings Apply": "16",
+          "Graphic Depictions Of Violence": "17",
+          "Major Character Death": "18",
+          "Rape/Non-Con": "19",
+          "Underage": "20"
+        },
+        "sort_values": {
+          "kudos": "kudos_count",
+          "words": "word_count",
+          "hits": "hits",
+          "comments": "comments_count",
+          "updated": "revised_at"
+        },
+        "language_param": "work_search[language_id]",
+        "language_ids": {
+          "English": "en",
+          "Chinese": "zh",
+          "Spanish": "es",
+          "French": "fr",
+          "Russian": "ru",
+          "German": "de",
+          "Italian": "it",
+          "Portuguese": "ptBR",
+          "Polish": "pl",
+          "Japanese": "ja",
+          "Korean": "ko"
+        },
+        "category_param": "work_search[category_ids][]",
+        "category_ids": {
+          "Gen": "21",
+          "F/M": "22",
+          "F/F": "116",
+          "M/M": "23",
+          "Multi": "2246",
+          "Other": "24"
+        },
+        "crossover_param": "work_search[crossover]",
+        "crossover_true_value": "T",
+        "crossover_false_value": "F",
+        "revised_date_from_param": "work_search[revised_at]",
+        "hits_param": "work_search[hits]",
+        "kudos_param": "work_search[kudos_count]",
+        "bookmarks_param": "work_search[bookmarks_count]",
+        "comments_param": "work_search[comments_count]",
+        "relationship_param": "work_search[relationship_names]",
+        "additional_tags_param": "work_search[freeform_names]",
+        "autocomplete_paths": {}
+      },
       "name": "Archive of Our Own",
       "kind": "fiction",
       "baseUrl": "https://archiveofourown.org",
@@ -100,6 +170,116 @@
     {
       "schema": 3,
       "id": "ffn",
+      "searchFilters": {
+        "search_path": "/search/",
+        "fixed_params": {
+          "ready": "1",
+          "type": "story"
+        },
+        "query_param": "keywords",
+        "page_param": "ppage",
+        "fandom_param": "categoryid",
+        "character_params": [
+          "characterid1",
+          "characterid2",
+          "characterid3",
+          "characterid4"
+        ],
+        "options_paths": {
+          "fandoms": "/search/",
+          "characters": "/search/?categoryid={fandom}&ready=1&type=story"
+        },
+        "complete_param": "statusid",
+        "complete_true_value": "2",
+        "complete_false_value": "1",
+        "rating_param": "censorid",
+        "rating_ids": {
+          "Gen": "1",
+          "Teen": "3",
+          "Mature": "4",
+          "Explicit": "4"
+        },
+        "sort_param": "sort",
+        "sort_values": {
+          "relevance": "0",
+          "updated": "dateupdate",
+          "published": "datesubmit"
+        },
+        "language_param": "languageid",
+        "language_ids": {
+          "English": "1",
+          "Spanish": "2",
+          "French": "3",
+          "German": "4",
+          "Portuguese": "8",
+          "Russian": "10",
+          "Italian": "9",
+          "Polish": "13",
+          "Indonesian": "32",
+          "Chinese": "43"
+        },
+        "word_bucket_param": "words",
+        "word_buckets": [
+          {
+            "label": "< 1K",
+            "id": "1"
+          },
+          {
+            "label": "< 5K",
+            "id": "2"
+          },
+          {
+            "label": "5K+",
+            "id": "3"
+          },
+          {
+            "label": "10K+",
+            "id": "4"
+          },
+          {
+            "label": "30K+",
+            "id": "5"
+          },
+          {
+            "label": "50K+",
+            "id": "6"
+          },
+          {
+            "label": "150K+",
+            "id": "7"
+          },
+          {
+            "label": "300K+",
+            "id": "8"
+          }
+        ],
+        "genre_param": "genreid1",
+        "genre_param_2": "genreid2",
+        "genre_ids": {
+          "Adventure": "6",
+          "Angst": "10",
+          "Crime": "18",
+          "Drama": "4",
+          "Family": "19",
+          "Fantasy": "7",
+          "Friendship": "21",
+          "General": "1",
+          "Horror": "8",
+          "Humor": "3",
+          "Hurt/Comfort": "20",
+          "Mystery": "9",
+          "Parody": "12",
+          "Poetry": "5",
+          "Romance": "2",
+          "Sci-Fi": "13",
+          "Spiritual": "15",
+          "Supernatural": "14",
+          "Suspense": "11",
+          "Tragedy": "16",
+          "Western": "17"
+        },
+        "autocomplete_paths": {}
+      },
       "name": "FanFiction.Net",
       "kind": "fiction",
       "baseUrl": "https://www.fanfiction.net",
