@@ -1,7 +1,11 @@
 # Extensions
 
-TJ's personal sources for Omnia Reader (Mugen Page), listed in the app as
-"MugenPage secret extension list". The app installs `index.min.json` by URL:
+TJ's public domain book sources for Omnia Reader (MugenPage), listed in the app
+as "MugenPage public domain books": Standard Ebooks, Project Gutenberg and
+Wikisource.
+
+To use them, open **Browse** in the phone app, choose **Add source list from
+URL** and paste:
 
 ```text
 https://raw.githubusercontent.com/silverwolf2r/extensions/main/index.min.json
@@ -12,5 +16,4 @@ https://raw.githubusercontent.com/silverwolf2r/extensions/main/index.min.json
 
 Add or update sources with the source tool described in omniaReader's
 `docs/AUTHORING-SOURCES.md`. The shared list lives at
-[nothenrii/extensions](https://github.com/nothenrii/extensions); this list only
-carries sites that one doesn't.
+[nothenrii/extensions](https://github.com/nothenrii/extensions).
