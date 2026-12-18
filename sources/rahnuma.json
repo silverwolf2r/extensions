@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "id": "rahnuma",
+  "name": "Rahnuma eBooks",
+  "kind": "book",
+  "lang": "en",
+  "baseUrl": "https://ebooks.rahnuma.org",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  "rateLimit": { "perHost": 0.5 },
+  "challenge": { "mode": "auto" },
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/search.php?q={query}", "render": "html" } },
+      { "select": { "selector": "a.book-card", "as": "list", "fields": {
+        "id": { "get": "attr", "attr": "href" },
+        "title": { "sel": "span.title", "get": "text", "transform": ["collapseWs"] },
+        "url": { "get": "attr", "attr": "href", "resolve": true },
+        "cover": { "sel": "img", "get": "attr", "attr": "src", "resolve": true },
+        "tags": { "sel": ".tags .chip", "get": "text", "all": true, "transform": ["trim"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "h1", "get": "text", "transform": ["collapseWs"] },
+        "cover": { "sel": "meta[property=\"og:image\"]", "get": "attr", "attr": "content" },
+        "tags": { "sel": ".book-meta .chip", "get": "text", "all": true, "transform": ["trim"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "content": { "pipeline": [
+      { "request": { "url": "{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "file": { "sel": "a.btn-primary[href^=\"/download/\"]", "get": "attr", "attr": "href" }
+      } } },
+      { "request": { "url": "{file}", "render": "binary" } },
+      { "emit": { "as": "epub" } }
+    ] }
+  }
+}
