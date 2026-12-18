@@ -11,7 +11,7 @@
   "capabilities": {
     "search": { "pipeline": [
       { "request": { "url": "/search.php?q={query}", "render": "html" } },
-      { "select": { "selector": "a.book-card", "as": "list", "fields": {
+      { "select": { "selector": "a.book-card:not(:has(.chip:contains(\"PDF\")))", "as": "list", "fields": {
         "id": { "get": "attr", "attr": "href" },
         "title": { "sel": "span.title", "get": "text", "transform": ["collapseWs"] },
         "url": { "get": "attr", "attr": "href", "resolve": true },
