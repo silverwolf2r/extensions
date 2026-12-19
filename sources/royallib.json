@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "id": "royallib",
+  "name": "RoyalLib",
+  "kind": "book",
+  "lang": "ru",
+  "baseUrl": "https://royallib.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "downloadHosts": ["royallib.com"],
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        { "request": { "url": "/search/", "method": "POST", "body": "to=search&q={query}", "render": "html" } },
+        { "select": { "selector": "span.pp-btitle", "as": "list", "fields": {
+          "id": { "sel": "a", "get": "attr", "attr": "href", "regex": "/book/(.+)\\.html", "group": 1 },
+          "title": { "sel": "a", "get": "text", "transform": ["collapseWs"] },
+          "url": { "sel": "a", "get": "attr", "attr": "href", "resolve": true },
+          "format": { "template": "EPUB" }
+        } } },
+        { "emit": { "as": "results" } }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        { "request": { "url": "/book/{item.id}.html", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": "h1", "get": "text", "transform": ["collapseWs"] },
+          "summary": { "sel": "meta[property=\"og:description\"]", "get": "attr", "attr": "content", "transform": ["collapseWs"] }
+        } } },
+        { "emit": { "as": "work" } }
+      ]
+    },
+    "content": {
+      "pipeline": [
+        { "request": { "url": "/get/epub/{item.id}.zip", "render": "binary" } },
+        { "emit": { "as": "epub" } }
+      ]
+    }
+  }
+}
