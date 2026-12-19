@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "id": "readlightnovel",
+  "name": "ReadLightNovel",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.readlightnovel.me",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        { "request": { "url": "/search/autocomplete", "method": "POST", "body": "q={query}", "render": "html" } },
+        { "select": { "selector": "li a, .list-group-item", "as": "list", "fields": {
+          "id": { "get": "attr", "attr": "href", "regex": "readlightnovel\\.me/([^/?#]+)", "group": 1 },
+          "title": { "sel": ".title, h3", "get": "text", "transform": ["collapseWs"] },
+          "url": { "get": "attr", "attr": "href", "resolve": true },
+          "cover": { "sel": "img", "get": "attr", "attr": "src", "resolve": true }
+        } } },
+        { "emit": { "as": "results" } }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        { "request": { "url": "/{item.id}", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": ".block-title h1, .novel-details h1", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": ".novel-detail-item:has(.novel-detail-header:contains(\"Author\")) .novel-detail-body a", "get": "text", "transform": ["collapseWs"] },
+          "cover": { "sel": ".novel-cover img, .book-img img", "get": "attr", "attr": "src", "resolve": true },
+          "summary": { "sel": ".novel-detail-item:has(.novel-detail-header:contains(\"Description\")) .novel-detail-body", "get": "text", "transform": ["trim"] },
+          "tags": { "sel": ".novel-detail-item:has(.novel-detail-header:contains(\"Genre\")) .novel-detail-body a", "get": "text", "all": true }
+        } } },
+        { "emit": { "as": "work" } }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        { "request": { "url": "/{item.id}", "render": "html" } },
+        { "select": { "selector": ".chapters .chapter-chs li a", "as": "list", "fields": {
+          "title": { "get": "text", "transform": ["collapseWs"] },
+          "url": { "get": "attr", "attr": "href", "resolve": true }
+        } } },
+        { "emit": { "as": "chapters" } }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        { "request": { "url": "{chapter.url}", "render": "html" } },
+        { "select": { "selector": ".chapter-content3 p, .desc-text p, .desc p", "as": "list", "fields": {
+          "text": { "get": "text", "transform": ["collapseWs"] }
+        } } },
+        { "emit": { "as": "prose" } }
+      ]
+    }
+  }
+}
