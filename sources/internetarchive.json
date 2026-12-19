@@ -37,7 +37,7 @@
     "content": { "pipeline": [
       { "request": { "url": "/details/{item.id}", "render": "html" } },
       { "select": { "selector": "html", "as": "one", "fields": {
-        "file": { "sel": "a[href^=\"/download/\"][href$=\".epub\"]:not([href$=\"_lcp.epub\"])", "get": "attr", "attr": "href" }
+        "file": { "sel": "a[href^=\"/download/\"][href$=\".epub\"]:not([href$=\"_lcp.epub\"]):not([href$=\"preview.epub\"])", "get": "attr", "attr": "href" }
       } } },
       { "request": { "url": "{file}", "render": "binary" } },
       { "emit": { "as": "epub" } }
