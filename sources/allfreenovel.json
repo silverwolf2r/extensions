@@ -1,0 +1,189 @@
+{
+ "schema": 3,
+ "id": "allfreenovel",
+ "name": "AllFreeNovel",
+ "kind": "fiction",
+ "lang": "en",
+ "baseUrl": "https://www.allfreenovel.com",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+ "rateLimit": {
+  "perHost": 0.5
+ },
+ "capabilities": {
+  "search": {
+   "pipeline": [
+    {
+     "request": {
+      "url": "/Book/Search?searchString={query}",
+      "render": "html"
+     }
+    },
+    {
+     "select": {
+      "selector": "main article",
+      "as": "list",
+      "fields": {
+       "id": {
+        "sel": "a[href*=\"/Book/Details/\"]",
+        "get": "attr",
+        "attr": "href",
+        "regex": "/Book/Details/(\\d+)",
+        "group": 1
+       },
+       "title": {
+        "sel": "h2, h3",
+        "get": "text",
+        "transform": [
+         "collapseWs"
+        ]
+       },
+       "url": {
+        "sel": "a[href*=\"/Book/Details/\"]",
+        "get": "attr",
+        "attr": "href",
+        "resolve": true
+       },
+       "cover": {
+        "sel": "img",
+        "get": "attr",
+        "attr": "src",
+        "resolve": true
+       },
+       "author": {
+        "sel": "a[href*=\"/Book/Author\"]",
+        "get": "text",
+        "transform": [
+         "collapseWs"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "emit": {
+      "as": "results"
+     }
+    }
+   ]
+  },
+  "details": {
+   "pipeline": [
+    {
+     "request": {
+      "url": "/Book/Details/{item.id}",
+      "render": "html"
+     }
+    },
+    {
+     "select": {
+      "selector": "html",
+      "as": "one",
+      "fields": {
+       "title": {
+        "sel": "h1",
+        "get": "text",
+        "transform": [
+         "collapseWs"
+        ]
+       },
+       "author": {
+        "sel": "a[href*=\"/Book/Author\"]",
+        "get": "text",
+        "transform": [
+         "collapseWs"
+        ]
+       },
+       "cover": {
+        "sel": "img",
+        "get": "attr",
+        "attr": "src",
+        "resolve": true
+       },
+       "summary": {
+        "sel": "meta[property=\"og:description\"]",
+        "get": "attr",
+        "attr": "content",
+        "transform": [
+         "trim"
+        ]
+       },
+       "tags": {
+        "sel": "a[href*=\"/Book/Category/\"]",
+        "get": "text",
+        "all": true
+       }
+      }
+     }
+    },
+    {
+     "emit": {
+      "as": "work"
+     }
+    }
+   ]
+  },
+  "chapters": {
+   "pipeline": [
+    {
+     "request": {
+      "url": "/Book/Details/{item.id}",
+      "render": "html"
+     }
+    },
+    {
+     "select": {
+      "selector": "#PageList a[href*=\"/Page/Story/\"]",
+      "as": "list",
+      "fields": {
+       "title": {
+        "get": "text",
+        "transform": [
+         "collapseWs"
+        ]
+       },
+       "url": {
+        "get": "attr",
+        "attr": "href",
+        "resolve": true
+       }
+      }
+     }
+    },
+    {
+     "emit": {
+      "as": "chapters"
+     }
+    }
+   ]
+  },
+  "chapterContent": {
+   "pipeline": [
+    {
+     "request": {
+      "url": "{chapter.url}",
+      "render": "html"
+     }
+    },
+    {
+     "select": {
+      "selector": ".storyBoard p",
+      "as": "list",
+      "fields": {
+       "text": {
+        "get": "text",
+        "transform": [
+         "collapseWs"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "emit": {
+      "as": "prose"
+     }
+    }
+   ]
+  }
+ }
+}
