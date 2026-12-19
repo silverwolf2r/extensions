@@ -1,0 +1,202 @@
+{
+  "schema": 3,
+  "id": "webnovel",
+  "name": "WebNovel",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.webnovel.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "notes": "Freemium platform (Qidian International). Early chapters are free, but later chapters are locked behind coins/Privilege/Fastpass and require a signed-in, paying account - locked chapters return a teaser + paywall, not full prose, so chapterContent only yields complete text for the free chapters. item.id is the full slug_id (e.g. lord-of-mysteries_11022733006234505); the /catalog table of contents accepts this slug_id directly (it 302s to the bare numeric id), so a single id field drives every step.",
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/search?keywords={query}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "ul.j_result_wrap > li",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "h3 a, a.g_thumb",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/book/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3 a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "h3 a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "a.g_thumb img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": "p.ells",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/book/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": "meta[name=\"author\"]",
+                "get": "attr",
+                "attr": "content",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "meta[property=\"og:image\"]",
+                "get": "attr",
+                "attr": "content",
+                "resolve": true
+              },
+              "summary": {
+                "sel": "meta[property=\"og:description\"]",
+                "get": "attr",
+                "attr": "content",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".det-hd-detail strong, ._mn em",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": "a[href*=\"/tags/\"]",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/book/{item.id}/catalog",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "ol.content-list li a[href*=\"/book/\"]",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "attr",
+                "attr": "title",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".cha-words p, .cha-content p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}
