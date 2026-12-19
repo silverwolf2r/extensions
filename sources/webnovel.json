@@ -1,54 +1,64 @@
 {
   "schema": 3,
-  "id": "standardebooks",
-  "name": "Standard Ebooks",
+  "id": "webnovel",
+  "name": "WebNovel",
   "kind": "fiction",
   "lang": "en",
-  "baseUrl": "https://standardebooks.org",
+  "baseUrl": "https://www.webnovel.com",
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "notes": "Freemium platform (Qidian International). Early chapters are free, but later chapters are locked behind coins/Privilege/Fastpass and require a signed-in, paying account - locked chapters return a teaser + paywall, not full prose, so chapterContent only yields complete text for the free chapters. item.id is the full slug_id (e.g. lord-of-mysteries_11022733006234505); the /catalog table of contents accepts this slug_id directly (it 302s to the bare numeric id), so a single id field drives every step.",
   "capabilities": {
     "search": {
       "pipeline": [
         {
           "request": {
-            "url": "/ebooks?query={query}&page={page}&per-page=24",
+            "url": "/search?keywords={query}",
             "render": "html"
           }
         },
         {
           "select": {
-            "selector": "ol.ebooks-list > li[typeof=\"schema:Book\"]",
+            "selector": "ul.j_result_wrap > li",
             "as": "list",
             "fields": {
               "id": {
+                "sel": "h3 a, a.g_thumb",
                 "get": "attr",
-                "attr": "about"
+                "attr": "href",
+                "regex": "/book/([^/?#]+)",
+                "group": 1
               },
               "title": {
-                "sel": "p > a > span[property=\"schema:name\"]",
+                "sel": "h3 a",
                 "get": "text",
                 "transform": [
                   "collapseWs"
                 ]
               },
               "url": {
+                "sel": "h3 a",
                 "get": "attr",
-                "attr": "about",
+                "attr": "href",
                 "resolve": true
               },
-              "author": {
-                "sel": "p.author span[property=\"schema:name\"]",
-                "get": "text",
-                "all": true,
-                "transform": [
-                  "collapseWs"
-                ]
-              },
               "cover": {
-                "sel": "img",
+                "sel": "a.g_thumb img",
                 "get": "attr",
                 "attr": "src",
                 "resolve": true
+              },
+              "summary": {
+                "sel": "p.ells",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
               }
             }
           }
@@ -64,7 +74,7 @@
       "pipeline": [
         {
           "request": {
-            "url": "{item.id}",
+            "url": "/book/{item.id}",
             "render": "html"
           }
         },
@@ -74,45 +84,45 @@
             "as": "one",
             "fields": {
               "title": {
-                "sel": "h1[property=\"schema:name\"]",
+                "sel": "h1",
                 "get": "text",
                 "transform": [
                   "collapseWs"
                 ]
               },
               "author": {
-                "sel": "header a[property=\"schema:author\"] span[property=\"schema:name\"]",
-                "get": "text",
+                "sel": "meta[name=\"author\"]",
+                "get": "attr",
+                "attr": "content",
                 "transform": [
                   "collapseWs"
                 ]
               },
               "cover": {
-                "sel": "img[src$=\"/cover.jpg\"]",
+                "sel": "meta[property=\"og:image\"]",
                 "get": "attr",
-                "attr": "src",
+                "attr": "content",
                 "resolve": true
               },
               "summary": {
-                "sel": "div[property=\"schema:description\"] p",
-                "get": "text",
-                "all": true,
+                "sel": "meta[property=\"og:description\"]",
+                "get": "attr",
+                "attr": "content",
                 "transform": [
                   "trim"
                 ]
               },
-              "words": {
-                "sel": "meta[property=\"schema:wordCount\"]",
-                "get": "attr",
-                "attr": "content"
+              "status": {
+                "sel": ".det-hd-detail strong, ._mn em",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
               },
               "tags": {
-                "sel": "ul.tags li a",
+                "sel": "a[href*=\"/tags/\"]",
                 "get": "text",
-                "all": true,
-                "transform": [
-                  "trim"
-                ]
+                "all": true
               }
             }
           }
@@ -128,17 +138,18 @@
       "pipeline": [
         {
           "request": {
-            "url": "{item.id}/text",
+            "url": "/book/{item.id}/catalog",
             "render": "html"
           }
         },
         {
           "select": {
-            "selector": "nav#toc a:not([href$=\"titlepage\"]):not([href$=\"imprint\"]):not([href$=\"colophon\"]):not([href$=\"uncopyright\"]):not([href$=\"halftitlepage\"])",
+            "selector": "ol.content-list li a[href*=\"/book/\"]",
             "as": "list",
             "fields": {
               "title": {
-                "get": "text",
+                "get": "attr",
+                "attr": "title",
                 "transform": [
                   "collapseWs"
                 ]
@@ -146,8 +157,7 @@
               "url": {
                 "get": "attr",
                 "attr": "href",
-                "regex": "text/(.+)$",
-                "group": 1
+                "resolve": true
               }
             }
           }
@@ -163,13 +173,13 @@
       "pipeline": [
         {
           "request": {
-            "url": "{item.id}/text/{chapter.url}",
+            "url": "{chapter.url}",
             "render": "html"
           }
         },
         {
           "select": {
-            "selector": "main p",
+            "selector": ".cha-words p, .cha-content p",
             "as": "list",
             "fields": {
               "text": {
