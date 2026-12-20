@@ -38,3 +38,31 @@ Previously in the catalog; dropped after live re-vetting. Recoverable from git i
 | readlightnovel | Origin down — HTTP 522 (Cloudflare can't reach origin) on every endpoint |
 | novelbin | Unreachable — persistent empty HTTP 503 (may also be IP-blocking datacenters) |
 | boxnovel | Unreachable — origin TLS certificate verification fails |
+
+## Evaluated from nothenrii/extensions (2026-12-20)
+
+Harvested the highest-material sources from `github.com/nothenrii/extensions` (same
+schema-v3 format, drop-in). 12 added, 1 dropped.
+
+**Dropped:**
+
+| Source | Reason |
+|---|---|
+| gravitytales | Dead domain — plain `403 Forbidden` origin refusal (not a Cloudflare challenge) on both homepage and search; the site was folded into Webnovel years ago |
+
+**Added — parse-verified live from here** (search endpoint returns 200 and the configured
+selector/JSON path matches real results): `standardebooks` (books), `syosetu` `kakuyomu`
+`qimao` `zongheng` (lightnovel).
+
+**Added — reachable but rate-limited from this datacenter** (HTTP 429, not broken; expected
+to work from the app's residential IP): `ao3` (fanfiction), `wikisource` (books).
+
+**Added — Cloudflare/JS-blocked from this datacenter, untested** (403 challenge; included on
+the rule that a CF block is more likely to work than not in-app, same as our kept
+novelfull/royalroad/novelhall): `ffn` `fimfiction` `spacebattles` `sufficientvelocity`
+(fanfiction), `novelupdates` (lightnovel).
+
+> **novelupdates caveat:** besides the CF block, its config declares `auth: need: required`
+> (login-gated) and the site is a release *aggregator* that links out to other hosts rather
+> than hosting chapter text itself. Included per the include-CF rule, but worth testing
+> first — if it behaves like wuxiaworld did (poor in-app experience) it's a candidate to drop.
