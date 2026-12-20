@@ -29,6 +29,7 @@ actual book file or full chapter text.
 | Source | Reason |
 |---|---|
 | wuxiaworld | Search is type-ahead only (you must pick a title from the live dropdown as you type), results have no covers, and free users get only 2 chapters per 23h — too poor an experience to include |
+| novelupdates | Requires an account (config `auth: need: required`) and is a release *aggregator* that links out to other hosts rather than hosting chapter text — login-gated, so removed |
 
 ## Removed — site dead or unreachable
 Previously in the catalog; dropped after live re-vetting. Recoverable from git if they become reachable again.
@@ -60,9 +61,7 @@ to work from the app's residential IP): `ao3` (fanfiction), `wikisource` (books)
 **Added — Cloudflare/JS-blocked from this datacenter, untested** (403 challenge; included on
 the rule that a CF block is more likely to work than not in-app, same as our kept
 novelfull/royalroad/novelhall): `ffn` `fimfiction` `spacebattles` `sufficientvelocity`
-(fanfiction), `novelupdates` (lightnovel).
+(fanfiction).
 
-> **novelupdates caveat:** besides the CF block, its config declares `auth: need: required`
-> (login-gated) and the site is a release *aggregator* that links out to other hosts rather
-> than hosting chapter text itself. Included per the include-CF rule, but worth testing
-> first — if it behaves like wuxiaworld did (poor in-app experience) it's a candidate to drop.
+> **novelupdates** was initially added here but removed (see "Not added — poor fit") because
+> it requires an account and is a link-out aggregator rather than a content host.
