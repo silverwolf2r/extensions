@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "rahnuma",
+  "mediaType": "books",
   "name": "Rahnuma eBooks",
   "kind": "book",
   "lang": "en",

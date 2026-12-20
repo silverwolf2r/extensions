@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "webnovel",
+  "mediaType": "lightnovel",
   "name": "WebNovel",
   "kind": "fiction",
   "lang": "en",

@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "royallib",
+  "mediaType": "books",
   "name": "RoyalLib",
   "kind": "book",
   "lang": "ru",
@@ -13,6 +14,7 @@
     "mode": "auto"
   },
   "downloadHosts": ["royallib.com"],
+  "notes": "Russian ebook library. Search and details work; EPUB download URL is /get/epub/{item.id}.zip. Downloads are gated: the site runs a proof-of-work/challenge/captcha (rl-pow/rl-chal/rl-cap), requires cookies, and caps anonymous users at 3 downloads/day (login lifts the cap). When a download is blocked by that gate the book opens with no chapters even though search/details succeeded.",
   "capabilities": {
     "search": {
       "pipeline": [
@@ -30,8 +32,11 @@
       "pipeline": [
         { "request": { "url": "/book/{item.id}.html", "render": "html" } },
         { "select": { "selector": "html", "as": "one", "fields": {
-          "title": { "sel": "h1", "get": "text", "transform": ["collapseWs"] },
-          "summary": { "sel": "meta[property=\"og:description\"]", "get": "attr", "attr": "content", "transform": ["collapseWs"] }
+          "title": { "sel": ".bv-title", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": ".bv-facts a[href*=\"/author/\"]", "get": "text", "transform": ["collapseWs"] },
+          "cover": { "sel": "img.bv-cover", "get": "attr", "attr": "src", "resolve": true },
+          "summary": { "sel": "meta[property=\"og:description\"]", "get": "attr", "attr": "content", "transform": ["collapseWs"] },
+          "tags": { "sel": ".bv-facts a[href*=\"/genre/\"]", "get": "text", "all": true }
         } } },
         { "emit": { "as": "work" } }
       ]

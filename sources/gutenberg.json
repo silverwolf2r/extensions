@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "gutenberg",
+  "mediaType": "books",
   "name": "Project Gutenberg",
   "kind": "book",
   "lang": "en",

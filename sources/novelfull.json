@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "novelfull",
+  "mediaType": "lightnovel",
   "name": "NovelFull",
   "kind": "fiction",
   "lang": "en",
@@ -16,7 +17,7 @@
     "search": {
       "pipeline": [
         { "request": { "url": "/search?keyword={query}", "render": "html" } },
-        { "select": { "selector": ".list-truyen .row", "as": "list", "fields": {
+        { "select": { "selector": ".col-truyen-main .list-truyen .row:has(.truyen-title)", "as": "list", "fields": {
           "id": { "sel": "h3.truyen-title a", "get": "attr", "attr": "href", "regex": "/([^/]+)\\.html", "group": 1 },
           "title": { "sel": "h3.truyen-title a", "get": "text", "transform": ["collapseWs"] },
           "url": { "sel": "h3.truyen-title a", "get": "attr", "attr": "href", "resolve": true },

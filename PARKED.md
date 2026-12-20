@@ -24,3 +24,17 @@ actual book file or full chapter text.
 |---|---|
 | novel80 | Search is a Laravel `POST` needing an `X-XSRF-TOKEN` header derived from a cookie — the schema has no header/cookie mechanism |
 | freenovelread | Site search endpoint (`/sch`) returns HTTP 500; a book's text is only reachable by following "Next >" one page at a time with no page index, so it needs next-link chaining support |
+
+## Not added — poor fit for the app
+| Source | Reason |
+|---|---|
+| wuxiaworld | Search is type-ahead only (you must pick a title from the live dropdown as you type), results have no covers, and free users get only 2 chapters per 23h — too poor an experience to include |
+
+## Removed — site dead or unreachable
+Previously in the catalog; dropped after live re-vetting. Recoverable from git if they become reachable again.
+
+| Source | Reason |
+|---|---|
+| readlightnovel | Origin down — HTTP 522 (Cloudflare can't reach origin) on every endpoint |
+| novelbin | Unreachable — persistent empty HTTP 503 (may also be IP-blocking datacenters) |
+| boxnovel | Unreachable — origin TLS certificate verification fails |
