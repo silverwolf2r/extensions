@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "royallib",
+  "mediaType": "books",
   "name": "RoyalLib",
   "kind": "book",
   "lang": "ru",

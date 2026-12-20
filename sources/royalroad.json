@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "royalroad",
+  "mediaType": "lightnovel",
   "name": "Royal Road",
   "kind": "fiction",
   "lang": "en",

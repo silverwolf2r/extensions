@@ -1,6 +1,7 @@
 {
  "schema": 3,
  "id": "allfreenovel",
+ "mediaType": "lightnovel",
  "name": "AllFreeNovel",
  "kind": "fiction",
  "lang": "en",

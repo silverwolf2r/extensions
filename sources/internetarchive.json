@@ -1,6 +1,7 @@
 {
   "schema": 3,
   "id": "internetarchive",
+  "mediaType": "books",
   "name": "Internet Archive",
   "kind": "book",
   "lang": "en",
